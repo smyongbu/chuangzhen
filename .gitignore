@@ -1,0 +1,22 @@
+# 开发环境、配置和运行资料
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.spec
+*.log
+*.log.*
+.env*
+data/
+.test-data/
+*.db
+*.sqlite*
+node_modules/
+.venv.before-*/
+logs/
+windows-host/bin/
+windows-host/obj/

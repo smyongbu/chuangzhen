@@ -1,0 +1,89 @@
+/* 正式宿主与浏览器共用主题；不改变图标原色或窗口业务状态。 */
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;flex-shrink:0;margin:0 10px 0 2px;padding:4px 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink);font-size:13px;white-space:nowrap}
+.theme-toggle:hover{background:var(--accent-soft)}
+.theme-toggle svg{width:16px;height:16px}
+.theme-track{display:block;width:28px;height:16px;padding:2px;border-radius:10px;background:#788290}
+.theme-track::after{content:"";display:block;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .16s}
+.theme-toggle[aria-checked=true] .theme-track{background:var(--accent)}
+.theme-toggle[aria-checked=true] .theme-track::after{transform:translateX(12px)}
+.theme-toggle+.window-controls{margin-left:0}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151618;--surface:#1c1d21;--ink:#f0f1f4;--muted:#abb1bd;--line:#383b44;--accent:#99b7ff;--blue:#99b7ff;--accent-soft:#293752;--focus:#b4cbff;--danger:#ffaaa3;--raised:#25272d;--hover:#30343d;--field:#22242a;--border:#515865;--diagram:#181c23;--ghost:#273c5b;--ghost-head:#314c73;--ghost-ink:#d4e3ff}
+:root[data-theme=dark] body{background:var(--bg);color:var(--ink)}
+:root[data-theme=dark] :is(.window-titlebar,.window-panel,.all-canvas-card,.position-preview,.connection-status,.batch-table th,.preset-table-header){background:var(--raised);color:var(--ink)}
+:root[data-theme=dark] :is(select,.searchbox,.input-wrap,.preset-inline-input,.presets button,.refresh-button,.secondary,.screen-switch button,.target .unit-switch,.all-unit-toggle,.batch-controls input,.batch-controls select,.batch-panel button,.batch-page button,.batch-table select,#save-name,#save-form button,#close-preset-dialog,.all-inline-input){background:var(--field);color:var(--ink);border-color:var(--border)}
+:root[data-theme=dark] :is(input,select){color:var(--ink);accent-color:var(--accent)}
+:root[data-theme=dark] input::placeholder{color:var(--muted)}
+:root[data-theme=dark] :is(dialog,#save-dialog,.preset-tooltip,.batch-drag-preview){background:var(--surface);color:var(--ink);border-color:var(--line)}
+:root[data-theme=dark] dialog::backdrop{background:#0009}
+:root[data-theme=dark] :is(.window-option:hover,.text-button:hover:not(:disabled),.presets button:hover:not(:disabled),.refresh-button:hover:not(:disabled),.screen-switch button:hover,.page-nav a:hover,.page-nav a:active,.batch-page button:hover:not(:disabled),#save-form button:hover,#close-preset-dialog:hover,.all-sidebar-tabs [role=tab]:hover,.saved-layout-row button:hover:not(:disabled),.window-controls button:hover,.target .unit-switch label:hover>span,.all-unit-toggle:active){background:var(--hover);color:var(--ink);border-color:var(--border)}
+:root[data-theme=dark] :is(.page-nav a[aria-current=page],.screen-switch button[aria-pressed=true],.presets [data-preset-id][aria-pressed=true],.batch-page .layout-pill[aria-pressed=true],.unit-switch input:checked+span,.target .unit-switch input:checked+span,.all-unit-toggle [data-active=true],.batch-table .is-reordering){background:var(--accent-soft);color:var(--accent);border-color:#6986b9}
+:root[data-theme=dark] :is(.primary,.batch-page #run-layout,.batch-page #open-apps,#save-form button[type=submit],#launch-dialog .primary){background:#335fc3;color:#fff;border-color:#557fde}
+:root[data-theme=dark] .primary:hover:not(:disabled){background:#3e6ed7}
+:root[data-theme=dark] .window-controls #window-close:hover{background:#c42b1c;color:white}
+:root[data-theme=dark] :is(.notice.error,.connection-status.error,#startup-error,.delete-preset:hover:not(:disabled)){background:#422724;color:var(--danger)}
+:root[data-theme=dark] :is(.all-error,#save-error){color:var(--danger)}
+:root[data-theme=dark] :is(.unit-notice,.preset-storage-warning){color:#edc080}
+:root[data-theme=dark] :is(.desktop,.monitor,#all-desktop,.saved-layout-canvas){background-color:var(--diagram)}
+:root[data-theme=dark] :is(.monitor,#all-desktop,.saved-layout-canvas){background-image:radial-gradient(circle,#39465c 1px,transparent 1px)}
+:root[data-theme=dark] :is(.window-ghost,.all-window){background:var(--ghost);color:var(--ghost-ink);border-color:#6285ba}
+:root[data-theme=dark] .all-window[data-selected=true]{background:#30496f;border-color:#a0bcff}
+:root[data-theme=dark] :is(.ghost-titlebar,.all-window-head){background:var(--ghost-head);border-color:#6383b3}
+:root[data-theme=dark] :is(.all-window-parameters,.all-window-parameters dt,.all-inline-unit){color:var(--ghost-ink)}
+:root[data-theme=dark] :is(.all-hint,.all-group-empty,.all-screen-group h3,.all-excluded-status,.monitor-label){color:var(--muted)}
+:root[data-theme=dark] .all-screen-group[data-current=true] h3{color:var(--accent)}
+:root[data-theme=dark] :is(.all-sidebar,.all-bottom,.secondary-monitor,.target .unit-switch label+label){border-color:var(--line)}
+:root[data-theme=dark] :is(.all-list-button,.saved-layout-row,.launch-app-list label){background:var(--raised);color:var(--ink);border-color:var(--line)}
+:root[data-theme=dark] .all-list-button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:#6986b9}
+:root[data-theme=dark] .all-cross-screen{background:var(--hover);color:var(--muted)}
+:root[data-theme=dark] .all-window-parameters dd[role=button]:hover,:root[data-theme=dark] .all-window-controls button:hover:not(:disabled){background:#ffffff19}
+:root[data-theme=dark] .all-window[data-excluded=true],:root[data-theme=dark] .all-window[data-excluded=true][data-selected=true],:root[data-theme=dark] .all-list-button[data-excluded=true],:root[data-theme=dark] .all-list-button[data-excluded=true][aria-pressed=true]{background:#2b2e34;border-color:#555b66;color:#b8bec9}
+:root[data-theme=dark] .all-window[data-excluded=true] .all-window-head{background:#363a43;border-color:#555b66}
+:root[data-theme=dark] .all-window[data-excluded=true] :is(.all-window-parameters,dt){color:#b8bec9}
+:root[data-theme=dark] .program-icon:not(.icon-on-dark){background:#303b50;border-color:#4c5c78;color:#bbd1ff}
+:root[data-theme=dark] .program-icon.gold{background:#403725;color:#f1d295;border-color:#726044}
+:root[data-theme=dark] .program-icon.green{background:#263e35;color:#a1d9bc;border-color:#4a6c5d}
+:root[data-theme=dark] .preview-taskbar{background:#303a4c;border-color:#607393;color:#c7d5ec}
+:root[data-theme=dark] .batch-controls select:disabled{background:var(--raised);color:var(--muted)}
+:root[data-theme=dark] .all-inline-input[aria-invalid=true]{border-color:var(--danger)}
+@media(max-width:1000px){.window-titlebar{flex-wrap:wrap}.window-titlebar>.page-nav{order:4;width:100%;justify-content:center}}
+@media(max-width:540px){.theme-toggle{margin-inline:0;padding-inline:6px}.theme-toggle>span:not(.theme-track){display:none}.theme-toggle svg{display:none}.window-startup{font-size:12px;padding-inline:6px}.window-caption{padding-inline:6px}.window-caption span{display:none}.window-controls button{width:30px}}
+@media(prefers-reduced-motion:reduce){.theme-track::after{transition:none}}
+@media(prefers-contrast:more){:root[data-theme=dark]{--muted:#d1d5df;--line:#747d8d;--border:#919bad}}
+@media(forced-colors:active){.theme-toggle{border:1px solid ButtonText}.theme-track{background:ButtonText}.theme-track::after{background:ButtonFace}.theme-toggle[aria-checked=true] .theme-track{background:Highlight}}
+
+/* 浏览器开发页按桌面默认窗口尺寸预览。 */
+body.browser-dev {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  box-sizing: border-box;
+  gap: 8px;
+  padding: 12px;
+  background: var(--bg);
+}
+.browser-dev > .dev-toolbar,
+.browser-dev > .software-window {
+  width: min(100%, 1080px);
+}
+.browser-dev > .dev-toolbar { flex-shrink: 0; }
+.browser-dev > .software-window {
+  flex: 0 1 720px;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+@media (forced-colors: none) {
+  .window-body::-webkit-scrollbar { width: 6px; height: 6px; }
+  .window-body::-webkit-scrollbar-track { background: transparent; }
+  .window-body::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--ink) 24%, var(--surface));
+    border-radius: 6px;
+  }
+  .window-body::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--ink) 46%, var(--surface));
+  }
+  .window-body::-webkit-scrollbar-button { display: none; }
+}

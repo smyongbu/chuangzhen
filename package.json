@@ -1,0 +1,10 @@
+{
+  "name": "window-settings-ui-tests",
+  "private": true,
+  "scripts": {
+    "test": "node tests/drag.test.cjs && node tests/layout-update.test.cjs && node tests/theme.test.cjs && node tests/live-refresh.test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
