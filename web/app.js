@@ -25,12 +25,17 @@ function isHostLauncher(item){
   return hostWindowTitles.has(item.title)&&item.matcher?.class_name==="ConsoleWindowClass"
     && /(?:^|[\\/])cmd\.exe$/i.test(item.matcher.exe);
 }
+function executableKey(path){
+  const normalized=path.replace(/\//g,"\\").toLowerCase();
+  const packaged=/^[a-z]:\\(?:program files\\)?windowsapps\\([a-z0-9.-]+)_(?:\d+\.){3}\d+_(?:x86|x64|arm|arm64|neutral)_[^\\_]*_([a-z0-9]{13})\\(.+\.exe)$/.exec(normalized);
+  return packaged ? packaged[1]+"_"+packaged[2]+"|"+packaged[3] : normalized;
+}
 function sameMatcher(left,right){
   if(!left||!right||!["exe","class_name","title"].every(key=>typeof left[key]==="string"&&typeof right[key]==="string"))return false;
   const browser=browserWindow(left);
   if(browser||browserWindow(right))return browser!==null&&browser===browserWindow(right);
-  const executable=value=>value.replace(/\//g,"\\").toLowerCase();
-  return executable(left.exe)===executable(right.exe)&&left.class_name.toLowerCase()===right.class_name.toLowerCase()&&(left.folder||right.folder?executable(left.folder||"")===executable(right.folder||""):left.title===right.title);
+  const folder=value=>(value||"").replace(/\//g,"\\").toLowerCase();
+  return executableKey(left.exe)===executableKey(right.exe)&&left.class_name.toLowerCase()===right.class_name.toLowerCase()&&(left.folder||right.folder?folder(left.folder)===folder(right.folder):left.title===right.title);
 }
 const available=()=>ready&&!busy&&Boolean(current())&&Boolean(primaryScreen)&&Boolean(previewScreen);
 const copy=value=>JSON.parse(JSON.stringify(value));

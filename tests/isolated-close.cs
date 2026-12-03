@@ -54,9 +54,36 @@ internal static class IsolatedClose
             var app=Assembly.LoadFrom(Path.GetFullPath(args[0]));
             var type=app.GetType("LayoutService",true);
             var flags=BindingFlags.Instance|BindingFlags.NonPublic;
-            service=Activator.CreateInstance(type,flags,null,new object[]{Path.GetFullPath(args[2]),true,new Action<string,bool>((s,b)=>{}),CancellationToken.None},null);
+            var normalLog=new List<string>(); var errorLog=new List<string>();
+            service=Activator.CreateInstance(type,flags,null,new object[]{Path.GetFullPath(args[2]),true,new Action<string,bool>((s,b)=>(b?errorLog:normalLog).Add(s)),CancellationToken.None},null);
             call=type.GetMethod("Call",flags);
             var fixture=Path.GetFullPath(args[1]);
+            // 两个真实顶层窗口共用一份文件夹快照，避免测试依赖用户资源管理器的标签设置。
+            var folderProcesses=new[]{Start(desktop,fixture,"FolderFixture"),Start(desktop,fixture,"FolderFixture")};
+            processes.AddRange(folderProcesses);
+            Wait(()=>Windows().Length==2);
+            var folderWindows=Windows();
+            var shell=type.GetField("shell",flags).GetValue(service);
+            var folders=(Dictionary<long,Map>)shell.GetType().GetField("folders",flags).GetValue(shell);
+            var folderRead=shell.GetType().GetField("folderRead",flags);
+            foreach(var w in folderWindows)
+                folders[Convert.ToInt64(((string)w["id"]).Split(':')[0],16)]=new Map{{"kind","folder"},{"path",args[2]}};
+            folderRead.SetValue(shell,DateTime.UtcNow.AddMinutes(5));
+            folderWindows=Windows();
+            var saved=new Map{{"id","expired-folder"},{"value",folderWindows[0]["value"]},{"matcher",folderWindows[0]["matcher"]}};
+            var retained=new Map(saved){{"launchTarget",folderWindows[0]["launchTarget"]}};
+            retained["id"]=folderWindows[0]["id"];
+            var two=Call("arrange",(object)new object[]{saved,retained});
+            Check((int)two["success"]==2,"两条同路径规则应分别占用窗口并优先保留原编号。");
+            var keepBoth=Call("arrange",(object)new object[]{saved});
+            Check((int)keepBoth["success"]==1 && Windows().Length==2,"关闭选项未勾选时应保留重复文件夹。");
+            var keepOne=Call("apply_layout_and_close",new object[]{saved},new object[0],false);
+            Check((int)keepOne["success"]==1 && (int)keepOne["closeRequested"]==1,"关闭选项已勾选时应仅关闭多余文件夹。");
+            Wait(()=>Windows().Length==1);
+            Call("apply_preview_and_close",new object[0],new object[0],new object[]{Windows()[0]["id"]});
+            Wait(()=>Windows().Length==0);
+            folderRead.SetValue(shell,DateTime.MinValue);
+            Console.WriteLine("重复文件夹通过：保留两个、选择并关闭多余窗口、多条规则各占一个窗口。");
             foreach(var title in new[]{"FixtureA","FixtureB"})processes.Add(Start(desktop,fixture,title));
             Wait(()=>Windows().Length==2);
             var windows=Windows();
@@ -66,6 +93,9 @@ internal static class IsolatedClose
             var missing=new Map{{"id","missing"},{"matcher",new Map{{"exe",@"C:\MissingFixture\unavailable.exe"},{"class_name","Gone"},{"title","Missing"}}},{"value",a["value"]}};
             var rejected=Call("apply_layout_and_close",new object[]{missing},new object[0],true);
             Check((bool)rejected["closeSkipped"] && Windows().Length==2,"全部失败时应保留其他窗口。");
+            var failure=errorLog.Single(s=>s.Contains("启动并定位窗口") && s.Contains("unavailable.exe"));
+            var operation=failure.Split(' ')[0];
+            Check(normalLog.Any(s=>s.StartsWith(operation+" ") && s.Contains("成功 0，失败 1")),"失败日志无法关联到布局结果。");
             foreach(bool open in new[]{false,true}) {
                 if(open) {processes.Add(Start(desktop,fixture,"FixtureC"));Wait(()=>Windows().Length==2);}
                 var response=Call("apply_layout_and_close",new object[]{rule,missing},new object[0],open);

@@ -89,8 +89,12 @@ internal sealed class ShellIntegration : IDisposable
         Model.Target(target);
         if (target.Str("kind") == "app")
         {
-            string app = target.Str("path"); Model.Need(File.Exists(app), "程序文件不存在或暂时无法访问。");
-            Process.Start(new ProcessStartInfo(app) { UseShellExecute = true })?.Dispose(); return;
+            string app = target.Str("path");
+            string entry = PackagedApp.RegisteredEntry(app);
+            if (entry == null) Model.Need(File.Exists(app), "程序文件不存在或暂时无法访问。");
+            string launch = entry == null ? app : @"shell:AppsFolder\" + entry;
+            Process.Start(new ProcessStartInfo(launch) { UseShellExecute = true })?.Dispose();
+            return;
         }
         var tabs = target.Get("tabs") as object[];
         Model.Need(NativeTabs || tabs == null || tabs.Length <= 1, "恢复多个文件夹标签需要 Windows 11 22H2 或更新版本。");

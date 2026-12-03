@@ -88,7 +88,7 @@ async function main() {
         assert.equal(slowWindows.length,1);
         assert.deepEqual(slowWindows[0].value,slowRule.value);
         await closeOne(slowWindows[0]);
-        console.log("慢启动验收通过：14 秒后建窗、8 秒后响应，同一次操作恢复指定位置和尺寸。");
+        console.log("慢启动验收通过：52 秒后建窗、8 秒后响应，同一次操作恢复指定位置和尺寸。");
         const geometry={x:210,y:140,width:520,height:350};
         const applied=await call("apply_window",first.id,geometry);assert.deepEqual(applied.value,geometry);
         const undone=await call("undo_window",first.id);assert.deepEqual(undone.value,first.value);

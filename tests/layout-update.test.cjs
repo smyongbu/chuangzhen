@@ -60,6 +60,12 @@ const {chromium}=require("playwright");
   });
   await page.goto(pathToFileURL(path.resolve(__dirname,"../web/index.html")).href);
   await page.waitForFunction(()=>document.body.dataset.ready==="true");
+  assert.deepEqual(await page.evaluate(()=>{
+    const rule={exe:"C:\\Program Files\\WindowsApps\\Demo.App_1.2.3.4_x64__0123456789abc\\app\\demo.exe",class_name:"Fixture",title:"主窗口"};
+    const updated=rule.exe.replace("1.2.3.4","3.0.0.0");
+    return [updated,updated.replace("0123456789abc","aaaaaaaaaaaaa"),updated.replace("demo.exe","other.exe")]
+      .map(exe=>sameMatcher(rule,{...rule,exe}));
+  }),[true,false,false]);
 
   assert.equal(await page.locator("#all-page").isVisible(),true);
   assert.equal(await page.locator(".all-window").count(),2);

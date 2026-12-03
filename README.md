@@ -2,7 +2,9 @@
 
 窗阵是一款 Windows 多窗口布局管理工具。把工作时常用的应用和文件夹摆好，保存为一套布局，下次可一次恢复窗口的位置、大小与前后顺序。
 
-**[下载 Windows x64 便携版](https://github.com/smyongbu/chuangzhen/releases/download/v0.3.35/chuangzhen-0.3.35-windows-x64.zip)** · [版本记录](https://github.com/smyongbu/chuangzhen/releases)
+**[打开软件介绍页](docs/index.html)**，可在浏览器中切换布局演示、查看保存与恢复步骤。本地双击 `docs\index.html` 即可离线浏览。
+
+**[下载 Windows x64 便携版](downloads/chuangzhen-0.3.37-windows-x64.zip?raw=true)** · [版本记录](https://github.com/smyongbu/chuangzhen/releases)
 
 ## 第一次使用
 
@@ -26,9 +28,17 @@
 - **有些应用还没打开**，点「启动应用并布局」，窗阵会尝试启动缺少的应用，再排列窗口。
 - **只想恢复一个窗口**，点该窗口预览标题栏上的「单窗布局」。
 
+慢启动应用最多可等待 3 分钟出现窗口。同一文件夹有多个匹配窗口时优先复用保存时的窗口；原窗口已关闭时，整套布局会选一个匹配窗口。开启「关闭其他窗口」会在排列成功后关闭布局外窗口，关闭该选项则保留它们。
+
 以上截图取自窗阵 0.3.35 的正式前端，窗口标题和布局为演示数据。
 
 便携版将布局保存到 EXE 旁的 `settings.json`。升级时退出窗阵，只替换 EXE，保留自己的配置文件。
+
+当前源码恢复 ChatGPT 等商店应用时，会按应用包及包内程序找到 Windows 注册的启动入口。应用更新后，只要包名、发布者和包内程序路径相同，已有布局就可以继续使用。
+
+### 布局失败时查看日志
+
+在资源管理器地址栏输入 `%LOCALAPPDATA%\WindowSettings\logs`。先在 `错误.log` 按操作时间找失败记录。当前源码会写明失败阶段，Windows 返回错误码时也会显示具体编号。用同一条记录开头的方括号编号搜索 `正常运行.log`，可以看到该次布局成功和失败的窗口数。
 
 ## 布局控制
 

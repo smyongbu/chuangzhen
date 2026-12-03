@@ -6,7 +6,8 @@
  if(!window.chrome?.webview)return;
  const bridge=Object.fromEntries(methods.map(method=>[method,(...args)=>new Promise((resolve,reject)=>{
    const id=String(++sequence);
-   const timer=setTimeout(()=>{pending.delete(id);reject(Error("Windows 服务响应超时，请读取当前值后重试。"));},120000);
+   const layoutRequest=["open_windows","arrange","apply_layout_and_close","apply_preview_and_close","run_startup_layout"].includes(method);
+   const timer=setTimeout(()=>{pending.delete(id);reject(Error("Windows 服务响应超时，请读取当前值后重试。"));},layoutRequest ? 360000 : 120000);
    pending.set(id,{resolve,reject,timer});
    window.chrome.webview.postMessage({channel,id,method,args});
  })]));

@@ -56,7 +56,7 @@ internal static class Model
     internal static string Key(Map m)
     {
         var browser = Browser(m);
-        return browser ?? (m.Str("exe") + "|" + m.Str("class_name")).ToUpperInvariant() + "|" + (m.Str("folder")?.Replace('/', '\\').ToUpperInvariant() ?? m.Str("title"));
+        return browser ?? (PackagedApp.ExecutableKey(m.Str("exe")) + "|" + m.Str("class_name")).ToUpperInvariant() + "|" + (m.Str("folder")?.Replace('/', '\\').ToUpperInvariant() ?? m.Str("title"));
     }
     private static readonly string[] Locations = {"::{679f85cb-0220-4080-b29b-5540cc05aab6}","::{f874310e-b6b7-47dc-bc84-b9e6b38f5903}",
         "::{20d04fe0-3aea-1069-a2d8-08002b30309d}","::{f02c1a0d-be21-4350-88b0-7367fc96ef3c}","::{208d2c60-3aea-1069-a2d7-08002b30309d}"};

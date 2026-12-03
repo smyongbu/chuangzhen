@@ -26,16 +26,17 @@ internal static class Fixture
     private static void Main(string[] args)
     {
         Application.EnableVisualStyles();
-        if (Assembly.GetExecutingAssembly().GetName().Name=="msedge" ||
+        bool folder = args.Length > 0 && args[0]=="FolderFixture";
+        if (folder || Assembly.GetExecutingAssembly().GetName().Name=="msedge" ||
             System.IO.Path.GetFileNameWithoutExtension(Application.ExecutablePath)=="msedge") {
-            var cls=new WindowClass {name="Chrome_WidgetWin_1",proc=BrowserProc,instance=Marshal.GetHINSTANCE(typeof(Fixture).Module)};
+            var cls=new WindowClass {name=folder?"CabinetWClass":"Chrome_WidgetWin_1",proc=BrowserProc,instance=Marshal.GetHINSTANCE(typeof(Fixture).Module)};
             if(RegisterClass(ref cls)==0 || CreateWindowEx(0,cls.name,args[0],0x10cf0000,150,130,480,340,
                 IntPtr.Zero,IntPtr.Zero,cls.instance,IntPtr.Zero)==IntPtr.Zero) throw new InvalidOperationException();
             Application.Run();
             return;
         }
         bool slow = System.IO.Path.GetFileNameWithoutExtension(Application.ExecutablePath) == "SlowLayoutFixture";
-        if(slow) System.Threading.Thread.Sleep(14000);
+        if(slow) System.Threading.Thread.Sleep(52000);
         var form=new Form {
             Text = args.Length > 0 ? args[0] : Assembly.GetExecutingAssembly().GetName().Name,
             StartPosition = FormStartPosition.Manual, Left = 120, Top = 100, Width = 480, Height = 340

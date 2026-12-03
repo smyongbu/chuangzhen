@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="窗阵是 Windows 多窗口布局管理工具。保存常用应用和文件夹的位置、大小与前后顺序，下次一键恢复。">
+  <title>窗阵 · Windows 窗口布局管理工具</title>
+  <link rel="icon" href="../web/app-icon.png">
+  <link rel="stylesheet" href="intro.css">
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="#top" aria-label="窗阵首页"><img src="../web/app-icon.png" alt="" width="37" height="37">窗阵</a>
+      <nav aria-label="页面导航">
+        <a href="#demo">布局演示</a>
+        <a href="#guide">操作指南</a>
+        <a href="#start">运行要求</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="pitch">
+      <div class="intro">
+        <h1 id="pitch">摆好一次，<br><span>下次一键归位。</span></h1>
+        <p>窗阵帮你记住 Windows 桌面上每个窗口的位置、大小和前后顺序。下次打开浏览器、文档和文件夹，一键恢复熟悉的工作布局。</p>
+        <a class="primary" href="#guide"><i class="layout-icon" aria-hidden="true"></i>查看操作指南</a>
+        <div class="release"><i class="win-icon" aria-hidden="true"></i>Windows x64<span>·</span>便携版 v0.3.37</div>
+      </div>
+      <figure class="blueprint" id="demo" aria-labelledby="demo-title">
+        <figcaption class="blueprint-head">
+          <span id="demo-title"><i class="layout-icon" aria-hidden="true"></i>布局演示</span>
+          <div class="toggle" role="group" aria-label="演示窗口排列方式">
+            <label><input type="radio" name="arrangement" value="loose">散放</label>
+            <label><input type="radio" name="arrangement" value="saved" checked>归位</label>
+          </div>
+        </figcaption>
+        <div class="drawing" role="img" aria-label="资料写作布局示意。归位时，资料检索在左侧，写作提纲与参考资料在右侧上下排列。">
+          <div class="measure" aria-hidden="true"><span>1920 px</span></div>
+          <div class="desktop" aria-hidden="true">
+            <div class="sample-window search-window">
+              <div class="window-bar"><i class="search-icon"></i>资料检索<span class="window-actions"></span></div>
+              <div class="search-content">
+                <div class="search-field"><i class="search-icon"></i><b></b></div>
+                <div class="result"><i></i><b></b><em></em></div>
+                <div class="result"><i></i><b></b><em></em></div>
+                <div class="result"><i></i><b></b><em></em></div>
+              </div>
+            </div>
+            <div class="sample-window write-window">
+              <div class="window-bar"><i class="sheet-icon"></i>写作提纲<span class="window-actions"></span></div>
+              <div class="writing"><b></b><i></i><i></i><i></i></div>
+            </div>
+            <div class="sample-window folder-window">
+              <div class="window-bar"><i class="folder-icon"></i>参考资料<span class="window-actions"></span></div>
+              <div class="folders"><i class="folder-icon"></i><i class="folder-icon"></i><i class="folder-icon"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="blueprint-foot"><span>示例布局<strong>资料写作</strong></span><span>3 个窗口</span></div>
+      </figure>
+    </section>
+    <section class="guide" id="guide" aria-labelledby="guide-title">
+      <div class="wrap guide-inner">
+        <div class="guide-copy">
+          <h2 id="guide-title">保存与恢复布局</h2>
+          <p class="section-intro">以「资料写作」为例，看这三个窗口怎样回到原位。</p>
+          <div class="steps" role="group" aria-label="选择步骤查看软件截图">
+            <label class="step">
+              <input type="radio" name="step" value="save" checked>
+              <strong>摆好窗口，保存布局</strong>
+              <span>在「当前窗口」拖动或缩放窗口预览，点「应用」，再点「保存为布局」。</span>
+            </label>
+            <label class="step">
+              <input type="radio" name="step" value="restore">
+              <strong>下次打开，一键恢复</strong>
+              <span>在「已存布局」选中「资料写作」。窗口都在时点「排列已打开窗口」，缺少应用时点「启动应用并布局」。</span>
+            </label>
+          </div>
+        </div>
+        <div class="screens">
+          <figure class="screen save-screen">
+            <a href="images/current-windows.png" aria-label="查看当前窗口界面原图"><img src="images/current-windows.png" alt="窗阵的当前窗口界面，左侧预览三个窗口，右侧选中了写作提纲。" width="1620" height="1065" loading="lazy"></a>
+            <figcaption><span>当前窗口<span class="muted"> · 演示数据</span></span><a href="images/current-windows.png">查看原图</a></figcaption>
+          </figure>
+          <figure class="screen restore-screen">
+            <a href="images/restore-layout.png" aria-label="查看已存布局界面原图"><img src="images/restore-layout.png" alt="窗阵的已存布局界面，选中资料写作后可启动应用并布局，或排列已打开的窗口。" width="1620" height="1065" loading="lazy"></a>
+            <figcaption><span>已存布局<span class="muted"> · 演示数据</span></span><a href="images/restore-layout.png">查看原图</a></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+    <section class="setup wrap" id="start" aria-labelledby="start-title">
+      <h2 id="start-title">运行要求</h2>
+      <div><h3>Windows x64 便携版</h3><p>解压到可写文件夹，双击 <code>窗阵.exe</code>。需要 .NET Framework 4.8 和 Microsoft Edge WebView2 Runtime。</p></div>
+      <div><h3>保留自己的布局</h3><p>布局保存在程序旁的 <code>settings.json</code>。升级时先退出窗阵，保留这份配置，只替换程序文件。</p></div>
+    </section>
+  </main>
+</body>
+</html>
