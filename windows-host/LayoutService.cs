@@ -65,7 +65,7 @@ internal sealed class LayoutService : IDisposable
         known.Add(id); pending.Remove(id);
         return Read(item.Str("id"));
     }
-    private static Map Resolve(Map rule, Map[] items, bool onlyId = false, bool frontBrowser = false, HashSet<string> occupiedFolders = null, Random folderChoice = null)
+    private static Map Resolve(Map rule, Map[] items, bool onlyId = false, bool frontBrowser = false, HashSet<string> occupiedFolders = null, Random folderChoice = null, JianyingApp registered = null)
     {
         var matcher = rule.Sub("matcher"); var key = Model.Key(matcher);
         bool assignFolder = occupiedFolders != null && Model.Explorer(matcher) && matcher.Str("folder") != null;
@@ -75,6 +75,8 @@ internal sealed class LayoutService : IDisposable
         if (direct != null && (onlyId || matcher.Str("folder") == null || target?.Get("tabs") != null || Model.Key(direct.Sub("matcher")) == key)) return direct;
         if (onlyId) throw Model.Error("预览窗口已关闭或身份已变化。");
         var matches = items.Where(i => Model.Key(i.Sub("matcher")) == key).ToArray();
+        if (matches.Length == 0 && registered != null)
+            matches = items.Where(i => SameType(matcher, i.Sub("matcher"), registered) && Model.Same(i.Str("title"), matcher.Str("title"))).ToArray();
         if (matches.Length == 0 && target?.Get("tabs") != null)
             matches = items.Where(i => SameType(matcher, i.Sub("matcher")) && Paths(i).Any(p => Model.Same(p, target.Str("path")))).ToArray();
         if (matches.Length > 1 && assignFolder)
@@ -84,24 +86,27 @@ internal sealed class LayoutService : IDisposable
         if (matches.Length > 1) throw Model.Error("存在多个匹配窗口，无法确定目标。");
         return matches.SingleOrDefault();
     }
-    private static bool SameType(Map a, Map b) => Model.Same(PackagedApp.ExecutableKey(a.Str("exe")), PackagedApp.ExecutableKey(b.Str("exe"))) && Model.Same(a.Str("class_name"), b.Str("class_name"));
+    private static bool SameType(Map a, Map b, JianyingApp registered = null) =>
+        Model.Same(a.Str("class_name"), b.Str("class_name")) &&
+        (registered != null ? registered.Matches(b.Str("exe")) : Model.Same(PackagedApp.ExecutableKey(a.Str("exe")), PackagedApp.ExecutableKey(b.Str("exe"))));
     private static string[] Paths(Map r)
     {
         var target = r.Get("launchTarget") as Map;
         return (target?.Get("tabs") as object[])?.Cast<string>().ToArray() ?? new[] { r.Sub("matcher").Str("folder") };
     }
-    private Map Launch(Map rule, Map[] before, HashSet<string> launched, HashSet<string> used, DateTime deadline, bool frontBrowser, HashSet<string> occupiedFolders, Random folderChoice)
+    private Map Launch(Map rule, Map[] before, HashSet<string> launched, HashSet<string> used, DateTime deadline, bool frontBrowser, HashSet<string> occupiedFolders, Random folderChoice, JianyingApp registered)
     {
         var m = rule.Sub("matcher"); bool folder = Model.Explorer(m);
         var target = rule.Get("launchTarget") as Map ?? new Map { { "kind", folder ? "folder" : "app" }, { "path", folder ? m.Str("folder") : m.Str("exe") } };
         Model.Target(target);
         Model.Need(folder == (target.Str("kind") == "folder"), "窗口与启动目标类型不一致。");
         string anchor = (target.Get("tabs") as object[])?.FirstOrDefault() as string ?? target.Str("path");
-        string launchKey = target.Str("kind") + ":" + (folder ? target.Str("path") : PackagedApp.ExecutableKey(target.Str("path")));
+        string launchKey = target.Str("kind") + ":" + (folder ? target.Str("path") : registered?.Executable ?? PackagedApp.ExecutableKey(target.Str("path")));
         bool issued = folder || !launched.Contains(launchKey);
         if (issued)
         {
-            shell.Open(target);
+            if (registered == null) shell.Open(target);
+            else registered.Open();
             launched.Add(launchKey);
         }
         bool retryFolder = issued && folder && !ShellIntegration.NativeTabs && !anchor.StartsWith("::", StringComparison.Ordinal);
@@ -110,13 +115,14 @@ internal sealed class LayoutService : IDisposable
         while (DateTime.UtcNow < end && DateTime.UtcNow < deadline && !cancel.WaitHandle.WaitOne(300))
         {
             var items = Inventory(folder);
-            var exact = Resolve(rule, items, frontBrowser: frontBrowser, occupiedFolders: occupiedFolders, folderChoice: folderChoice);
+            var candidates = registered == null ? items : items.Where(i => !used.Contains(i.Str("id"))).ToArray();
+            var exact = Resolve(rule, candidates, frontBrowser: frontBrowser, occupiedFolders: occupiedFolders, folderChoice: folderChoice, registered: registered);
             if (exact != null) return exact;
             var matches = items.Where(i =>
             {
                 if (used.Contains(i.Str("id")) || (folder && occupiedFolders.Contains(i.Str("id")))) return false;
                 var old = before.FirstOrDefault(o => o.Str("id") == i.Str("id"));
-                if (!folder) return old == null && SameType(i.Sub("matcher"), m);
+                if (!folder) return old == null && SameType(m, i.Sub("matcher"), registered);
                 return SameType(i.Sub("matcher"), m) && Paths(i).Count(p => Model.Same(p, anchor)) > (old == null ? 0 : Paths(old).Count(p => Model.Same(p, anchor)));
             }).ToArray();
             if (matches.Length == 1) return matches[0];
@@ -134,12 +140,12 @@ internal sealed class LayoutService : IDisposable
         if (folder && !ShellIntegration.NativeTabs) throw Model.Error("资源管理器未显示已保存路径的文件夹窗口。");
         throw Model.Error(folder ? "未能定位目标文件夹，请检查资源管理器的标签合并设置。" : "等待启动超时，仍未找到唯一匹配的应用窗口。");
     }
-    private static bool PossiblyTarget(Map rule, Map item)
+    private static bool PossiblyTarget(Map rule, Map item, JianyingApp registered)
     {
         if (rule.Str("id") == item.Str("id")) return true;
         var a = rule.Sub("matcher"); var b = item.Sub("matcher");
         if (Model.Key(a) == Model.Key(b)) return true;
-        if (!SameType(a, b)) return false;
+        if (!SameType(a, b, registered)) return false;
         return !Model.Explorer(a) || a.Str("folder") == null || b.Str("folder") == null || Paths(rule).Intersect(Paths(item), StringComparer.OrdinalIgnoreCase).Any();
     }
     private Map Batch(object rulesArg, object orderArg, bool open, bool apply, bool close, object explicitClose = null)
@@ -165,6 +171,14 @@ internal sealed class LayoutService : IDisposable
         var singleBrowsers = new HashSet<string>(rules.Select(r => Model.Browser(r.Sub("matcher")))
             .Where(b => b != null).GroupBy(b => b).Where(g => g.Count() == 1).Select(g => g.Key));
         bool PreferFront(Map r) => singleBrowsers.Contains(Model.Browser(r.Sub("matcher")));
+        var jianying = rules.Any(r => JianyingApp.IsExecutable(r.Sub("matcher").Str("exe"))) ? JianyingApp.ReadRegistration() : null;
+        JianyingApp RegisteredFor(Map r)
+        {
+            var matcher = r.Sub("matcher");
+            var target = r.Get("launchTarget") as Map;
+            return jianying != null && !Model.Explorer(matcher) && jianying.Matches(matcher.Str("exe")) &&
+                (target == null || jianying.Matches(target.Str("path"))) ? jianying : null;
+        }
         var occupiedFolders = new HashSet<string>();
         var folderChoice = close ? null : new Random();
         var liveIds = new HashSet<string>(before.Select(w => w.Str("id")));
@@ -173,7 +187,7 @@ internal sealed class LayoutService : IDisposable
         {
             try
             {
-                var item = Resolve(rule, before, explicitClose != null, PreferFront(rule), occupiedFolders, folderChoice);
+                var item = Resolve(rule, before, explicitClose != null, PreferFront(rule), occupiedFolders, folderChoice, RegisteredFor(rule));
                 resolved[rule.Str("id")] = item;
                 if (item != null && Model.Explorer(rule.Sub("matcher"))) occupiedFolders.Add(item.Str("id"));
             }
@@ -194,11 +208,12 @@ internal sealed class LayoutService : IDisposable
                 {
                     Model.Need(DateTime.UtcNow < deadline, "本次等待已结束。");
                     var live = Inventory();
-                    item = Resolve(rule, live, frontBrowser: PreferFront(rule), occupiedFolders: occupiedFolders, folderChoice: folderChoice);
+                    var registered = RegisteredFor(rule);
+                    item = Resolve(rule, live, frontBrowser: PreferFront(rule), occupiedFolders: occupiedFolders, folderChoice: folderChoice, registered: registered);
                     if (item == null)
                     {
                         stage = "启动并定位窗口";
-                        item = Launch(rule, live, launched, used, deadline, PreferFront(rule), occupiedFolders, folderChoice);
+                        item = Launch(rule, live, launched, used, deadline, PreferFront(rule), occupiedFolders, folderChoice, registered);
                     }
                 }
                 Model.Need(item != null, "匹配的窗口尚未打开或已关闭。");
@@ -233,7 +248,7 @@ internal sealed class LayoutService : IDisposable
         var after = Inventory();
         canClose.ExceptWith(bound.Values); canClose.ExceptWith(blocked);
         if (explicitClose == null) foreach (var rule in rules.Where(r => !bound.ContainsKey(r.Str("id"))))
-                canClose.ExceptWith(before.Concat(after).Where(w => PossiblyTarget(rule, w)).Select(w => w.Str("id")));
+                canClose.ExceptWith(before.Concat(after).Where(w => PossiblyTarget(rule, w, RegisteredFor(rule))).Select(w => w.Str("id")));
         var closeResults = new List<Map>();
         foreach (var w in after.Where(w => canClose.Contains(w.Str("id"))))
         {
