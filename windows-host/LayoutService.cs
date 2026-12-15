@@ -65,6 +65,16 @@ internal sealed class LayoutService : IDisposable
         known.Add(id); pending.Remove(id);
         return Read(item.Str("id"));
     }
+    private Map ApplyRestoredWindow(Map item, Map value, string state, bool justLaunchedJianying, DateTime deadline)
+    {
+        var applied = Apply(item, value, state, deadline: deadline);
+        // 剪映主窗口刚出现时可能仍将第一次调整恢复为启动尺寸。
+        if (!justLaunchedJianying || Model.Rect(applied.Sub("value")).Size == Model.Rect(value).Size ||
+            DateTime.UtcNow.AddSeconds(4) >= deadline) return applied;
+        log("等待剪映窗口完成初始化后再调整尺寸。", false);
+        if (cancel.WaitHandle.WaitOne(4000)) cancel.ThrowIfCancellationRequested();
+        return Apply(Read(item.Str("id")), value, state, capture: false, deadline: deadline);
+    }
     private static Map Resolve(Map rule, Map[] items, bool onlyId = false, bool frontBrowser = false, HashSet<string> occupiedFolders = null, Random folderChoice = null, JianyingApp registered = null)
     {
         var matcher = rule.Sub("matcher"); var key = Model.Key(matcher);
@@ -198,6 +208,7 @@ internal sealed class LayoutService : IDisposable
             string id = rule.Str("id"); Map item = null;
             var row = new Map { { "id", id } }; results.Add(row);
             string stage = "匹配窗口";
+            bool justLaunchedJianying = false;
             try
             {
                 cancel.ThrowIfCancellationRequested();
@@ -214,6 +225,7 @@ internal sealed class LayoutService : IDisposable
                     {
                         stage = "启动并定位窗口";
                         item = Launch(rule, live, launched, used, deadline, PreferFront(rule), occupiedFolders, folderChoice, registered);
+                        justLaunchedJianying = registered != null;
                     }
                 }
                 Model.Need(item != null, "匹配的窗口尚未打开或已关闭。");
@@ -226,7 +238,7 @@ internal sealed class LayoutService : IDisposable
                     shell.Restore(DesktopInventory.Verify(liveId).ToInt64(), target);
                 }
                 stage = "调整窗口位置";
-                if (apply) row["value"] = Apply(item, rule.Sub("value"), open ? "normal" : rule.Str("showState"), deadline: deadline).Get("value");
+                if (apply) row["value"] = ApplyRestoredWindow(item, rule.Sub("value"), open ? "normal" : rule.Str("showState"), justLaunchedJianying, deadline).Get("value");
                 bound[id] = liveId; row["ok"] = true;
             }
             catch (Exception e) when (!(e is OperationCanceledException))
